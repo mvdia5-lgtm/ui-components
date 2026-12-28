@@ -16,22 +16,27 @@ async function open(browser, file, width) {
   return page
 }
 
-test('Disclosure works with keyboard and pointer', { timeout: 30000 }, async t => {
+test('Disclosure group works with keyboard and pointer', { timeout: 30000 }, async t => {
   const browser = await chromium.launch({ channel: 'chrome' })
   t.after(() => browser.close())
 
   for (const width of [320, 1280]) {
     const page = await open(browser, 'disclosure.html', width)
-    const answer = page.locator('details p')
-    assert.ok(await answer.isHidden())
+    const questions = page.locator('summary')
+    const answers = page.locator('details p')
+    assert.ok(await answers.nth(0).isHidden())
+    assert.ok(await answers.nth(1).isHidden())
     await page.keyboard.press('Tab')
-    assert.ok(await page.locator('summary:focus-visible').isVisible())
+    assert.ok(await questions.nth(0).evaluate(element => element.matches(':focus-visible')))
     await page.keyboard.press('Enter')
-    assert.ok(await answer.isVisible())
+    assert.ok(await answers.nth(0).isVisible())
     await page.keyboard.press('Space')
-    assert.ok(await answer.isHidden())
-    await page.locator('summary').click()
-    assert.ok(await answer.isVisible())
+    assert.ok(await answers.nth(0).isHidden())
+    await questions.nth(0).click()
+    assert.ok(await answers.nth(0).isVisible())
+    await questions.nth(1).click()
+    assert.ok(await answers.nth(0).isHidden())
+    assert.ok(await answers.nth(1).isVisible())
     await page.close()
   }
 })
